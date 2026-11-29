@@ -1,0 +1,9 @@
+osmnx>=2.0
+networkx>=3.2
+shapely>=2.0
+scipy>=1.11
+numpy>=1.26
+folium>=0.15
+streamlit>=1.30
+streamlit-folium>=0.18
+pandas>=2.0,<3

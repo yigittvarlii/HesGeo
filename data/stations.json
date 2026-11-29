@@ -1,0 +1,164 @@
+[
+ {
+  "name": "Hasanpaşa Aile Sağlığı Merkezi",
+  "lat": 40.9973977,
+  "lon": 29.0428574,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Medient",
+  "lat": 40.9826508,
+  "lon": 29.0927519,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Özel Medipoint Tıp Merkezi",
+  "lat": 40.9823877,
+  "lon": 29.0713318,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Marmara Tıp Merkezi",
+  "lat": 40.9840765,
+  "lon": 29.0584553,
+  "kind": "Hastane"
+ },
+ {
+  "name": "T.C. Sağlık Bakanlığı Fenerbahçe Aile Sağlığı Merkezi",
+  "lat": 40.9724311,
+  "lon": 29.0405658,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Göztepe Prof. Dr. Süleyman Yalçın Şehir Hastanesi",
+  "lat": 40.98714975,
+  "lon": 29.056521700946057,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Erenköy Ruh ve Sinir Hastalıkları Eğitim ve Araştırma Hastanesi",
+  "lat": 40.97507845,
+  "lon": 29.08873151916307,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Haydarpaşa Numune Hastanesi Yeldeğirmeni Semt Polikliniği",
+  "lat": 40.99307085,
+  "lon": 29.02900909921933,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Florence Nightingale Hastanesi",
+  "lat": 40.981625449999996,
+  "lon": 29.04171333552287,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Erenköy Fizik Tedavi ve Rehabilitasyon Hastanesi",
+  "lat": 40.9748415,
+  "lon": 29.083683771418265,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Erenköy Fizik Tedavi ve Reahabilitasyon Hastanesi",
+  "lat": 40.9860185,
+  "lon": 29.065605992386047,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Acıbadem Kadıköy Hastanesi",
+  "lat": 41.0072719,
+  "lon": 29.042894265245934,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Medipol",
+  "lat": 41.00503045,
+  "lon": 29.034148717117986,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Özel Intermed Çiftehavuzlar Polikliniği",
+  "lat": 40.9692906,
+  "lon": 29.053564950000002,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Acıbadem Kozyatağı Hastanesi",
+  "lat": 40.9767966,
+  "lon": 29.09317810593953,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Özel Diyabet Hastanesi",
+  "lat": 40.998295299999995,
+  "lon": 29.03340535335821,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Veni Vidi Göz",
+  "lat": 40.97016205,
+  "lon": 29.06302099396752,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Medical Park Göztepe",
+  "lat": 40.98997685,
+  "lon": 29.077347776668162,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Medicana Kadıköy",
+  "lat": 40.985359700000004,
+  "lon": 29.038225694692834,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Yeditepe Üniversitesi İhtisas Hastanesi",
+  "lat": 41.00411415,
+  "lon": 29.031262729391635,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Çağıner Hastanesi",
+  "lat": 40.996201299999996,
+  "lon": 29.04518710896505,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Central Hospital",
+  "lat": 40.96591015,
+  "lon": 29.10021185,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Kadıköy Verem Savaş Dispanseri",
+  "lat": 40.992901849999996,
+  "lon": 29.033355253934914,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Kadıköy Belediyesi Dr. Rana Beşe Sağlık Polikinliği",
+  "lat": 40.98796215,
+  "lon": 29.048298204176376,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Dünya Göz Suadiye",
+  "lat": 40.96105555,
+  "lon": 29.074979767126397,
+  "kind": "Hastane"
+ },
+ {
+  "name": "İsimsiz tesis",
+  "lat": 41.00253335,
+  "lon": 29.045457058403066,
+  "kind": "Hastane"
+ },
+ {
+  "name": "Aksu Özel Göztepe Hastanesi",
+  "lat": 40.987757450000004,
+  "lon": 29.06199650903057,
+  "kind": "Hastane"
+ }
+]
