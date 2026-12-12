@@ -9,8 +9,7 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 import streamlit as st
-from scipy.spatial import Delaunay
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Polygon
 from streamlit_folium import st_folium
 
 import algorithms
@@ -23,6 +22,75 @@ st.set_page_config(page_title="Kadıköy Ambulans Simülatörü", layout="wide")
 
 CELL_COLORS = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#46f0f0",
                "#f032e6", "#bcf60c", "#008080", "#9a6324", "#800000", "#808000"]
+TRAFFIC_SCALE = 5 / 3   # kaydırıcı değeri bu sayıyla çarpılarak etkin süre çarpanı bulunur
+
+STYLE = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+html, body, .stApp, .stMarkdown, button, input, textarea, select {
+    font-family: 'Inter', sans-serif;
+}
+h1 { font-weight: 700; letter-spacing: -0.02em; }
+.app-subtitle { color: #FFFFFF; font-size: 1.05rem; line-height: 1.6; margin: -0.5rem 0 1rem 0; }
+
+[class*="st-key-card"] {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+}
+[class*="st-key-card"] h3 { font-size: 1.05rem; font-weight: 600; padding-top: 0; }
+[data-testid="stMetricValue"] { font-size: 1.55rem; font-weight: 700; color: #f8fafc; }
+[data-testid="stMetricValue"] div, [data-testid="stMetricLabel"] div, [data-testid="stMetricLabel"] p {
+    white-space: normal; overflow: visible; text-overflow: clip;
+}
+[data-testid="stMetricLabel"] p { color: #94a3b8; font-size: 0.85rem; }
+
+[data-testid="stSidebar"] h2 { font-size: 1.15rem; font-weight: 700; }
+[data-testid="stSidebar"] h3 {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    color: #94a3b8; border-bottom: 1px solid #334155; padding-bottom: 0.35rem; margin-top: 0.75rem;
+}
+.stButton button {
+    width: 100%; border-radius: 8px; border: 1px solid #334155;
+    background: #0f172a; color: #f8fafc; font-weight: 500;
+}
+.stButton button:hover { border-color: #ef4444; color: #ef4444; }
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.stButton),
+[data-testid="stSidebar"] .stButton { width: 100%; }
+
+iframe[class*="stCustomComponent"] {
+    border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.chip {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    background: #1e293b; border: 1px solid #334155; border-radius: 999px;
+    padding: 0.25rem 0.7rem 0.25rem 0.3rem; font-size: 0.85rem; color: #f8fafc;
+}
+.swatch {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px; background: #f8fafc;
+}
+.pin { width: 14px; height: 14px; border-radius: 4px; color: #fff; font-size: 11px;
+       font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.dot { width: 9px; height: 9px; border-radius: 50%; }
+.dash { width: 16px; border-top: 3px dashed #000; }
+.star { color: #d252b9; font-size: 15px; line-height: 1; }
+</style>
+"""
+
+LEGEND = """
+<div class="legend">
+  <span class="chip"><span class="swatch"><span class="pin" style="background:#38aadd">+</span></span>İstasyon</span>
+  <span class="chip"><span class="swatch"><span class="pin" style="background:#d63e2a">!</span></span>Acil çağrı</span>
+  <span class="chip"><span class="swatch"><span class="dot" style="background:#2ca02c"></span></span>Eşik içinde</span>
+  <span class="chip"><span class="swatch"><span class="dot" style="background:#d62728"></span></span>Eşik dışında</span>
+  <span class="chip"><span class="swatch"><span class="dash"></span></span>Kapalı yol</span>
+  <span class="chip"><span class="swatch"><span class="star">★</span></span>Önerilen istasyon</span>
+</div>
+"""
 
 
 # ------------------------------------------------------------------ veri hazırlığı
@@ -145,13 +213,17 @@ def clip_cell_to_boundary(cell):
 
 
 def compare_algorithms(adj, source, target, closed):
-    """Üç algoritmayı aynı çağrı için çalıştırır, networkx ile doğrulama satırı ekler."""
+    """Üç algoritmayı aynı çağrı için çalıştırır, networkx ile doğrulama satırı ekler.
+
+    Sürüş süresi serbest akış saniyesi olarak saklanır; trafik katsayısı
+    ekranda gösterirken uygulanır (bkz. comparison_table).
+    """
     rows = []
     for name in algorithms.ALGORITHMS:
         r = algorithms.run_algorithm(name, adj, source, target, D["xy"], D["max_speed"])
         rows.append({"Algoritma": name, "Çalışma süresi (ms)": round(r["runtime_ms"], 2),
                      "Gezilen düğüm": r["visited"], "Rota uzunluğu (m)": round(r["length_m"]),
-                     "Sürüş süresi (dk)": round(r["time_sec"] / 60, 2),
+                     "time_sec": r["time_sec"],
                      "Kavşak sayısı": len(r["path"]) - 1 if r["path"] else None})
 
     graph = D["graph"].copy()
@@ -163,18 +235,28 @@ def compare_algorithms(adj, source, target, closed):
         t, length = algorithms.path_metrics(adj, path)
         rows.append({"Algoritma": "networkx (doğrulama)", "Çalışma süresi (ms)": round(runtime, 2),
                      "Gezilen düğüm": None, "Rota uzunluğu (m)": round(length),
-                     "Sürüş süresi (dk)": round(t / 60, 2), "Kavşak sayısı": len(path) - 1})
+                     "time_sec": t, "Kavşak sayısı": len(path) - 1})
     except nx.NetworkXNoPath:
         pass
     return pd.DataFrame(rows)
 
 
+def comparison_table(compare_df, traffic):
+    """Karşılaştırma tablosundaki ham saniyeyi trafik katsayısıyla dakikaya çevirir."""
+    table = compare_df.copy()
+    position = table.columns.get_loc("time_sec")
+    minutes = (table.pop("time_sec") * traffic / 60).round(2)
+    table.insert(position, "Sürüş süresi (dk)", minutes)
+    return table
+
+
 # ------------------------------------------------------------------ arayüz
 
 init_state()
-st.markdown("<style>[data-testid='stMetricValue'] {font-size: 1.5rem;}</style>", unsafe_allow_html=True)
-st.title("🚑 Kadıköy Ambulans Rota ve Kapsama Simülatörü")
-st.caption("GEO 444 Hesaplamalı Geometri • Haritaya tıklayarak acil çağrı oluşturun veya yol kapatın.")
+st.markdown(STYLE, unsafe_allow_html=True)
+st.title("Kadıköy Ambulans Rota ve Kapsama Simülatörü")
+st.markdown('<p class="app-subtitle">Haritaya tıklayarak acil çağrı oluşturun veya yol kapatın.</p>',
+            unsafe_allow_html=True)
 
 with st.sidebar:
     st.header("Ayarlar")
@@ -182,8 +264,9 @@ with st.sidebar:
     algorithm = st.selectbox("Rota algoritması", algorithms.ALGORITHMS)
     n_calls = st.slider("Rastgele çağrı sayısı", 100, 1000, 500, 50)
     threshold_min = st.slider("Kapsama eşiği (dk)", 0.5, 20.0, 8.0, 0.5)
-    traffic = st.slider("Trafik katsayısı (süre çarpanı)", 1.0, 5.0, 1.0, 0.5,
-                        help="OSM hızları serbest akış hızıdır. 2.0 = tüm yolculuklar iki kat uzun sürer.")
+    traffic_level = st.slider("Trafik katsayısı", 1.0, 5.0, 1.0, 0.5,
+                              help="OSM hızları serbest akış hızıdır. Etkin süre çarpanı = değer × 5/3.")
+    traffic = traffic_level * TRAFFIC_SCALE
 
     st.subheader("Katmanlar")
     show_voronoi = st.checkbox("Voronoi diyagramı", True)
@@ -308,82 +391,74 @@ with map_col:
             st.session_state.last_click = click
             handle_click(click["lat"], click["lng"], mode)
             st.rerun()
-    st.caption("Mavi: istasyon • Kırmızı ünlem: çağrı • Yeşil/kırmızı nokta: eşik içi/dışı çağrı • "
-               "Siyah kesikli: kapalı yol • Mor yıldız: önerilen istasyon")
+    st.markdown(LEGEND, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ sonuç paneli
 
 with info_col:
-    st.subheader("1. Acil çağrı")
-    if not call:
-        st.write("Bir çağrı oluşturmak için haritaya tıklayın.")
-    elif route is None:
-        st.error("Bu noktaya hiçbir istasyondan ulaşılamıyor (kapalı yollar ağı bölmüş olabilir).")
-    else:
-        best = stations[route["station"]]
-        st.write(f"En hızlı istasyon: **{best['name']}**")
+    with st.container(key="card_call"):
+        st.subheader("1. Acil çağrı")
+        if not call:
+            st.write("Bir çağrı oluşturmak için haritaya tıklayın.")
+        elif route is None:
+            st.error("Bu noktaya hiçbir istasyondan ulaşılamıyor (kapalı yollar ağı bölmüş olabilir).")
+        else:
+            best = stations[route["station"]]
+            st.write(f"En hızlı istasyon: **{best['name']}**")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Süre", f"{route['time_sec'] * traffic / 60:.2f} dk")
+            c2.metric("Mesafe", f"{route['length_m'] / 1000:.2f} km")
+            c3.metric("Gezilen düğüm", route["visited"])
+            if algorithm == "BFS":
+                st.caption("BFS süreyi değil kavşak sayısını en aza indirir; rota en hızlısı olmayabilir.")
+
+            order = sorted(range(len(stations)), key=lambda i: station_times[i])[:5]
+            st.dataframe(pd.DataFrame({
+                "İstasyon": [stations[i]["name"] for i in order],
+                "Süre (dk)": [round(station_times[i] * traffic / 60, 2) for i in order],
+                "Mesafe (km)": [round(tables[i][1].get(call["node"], INF) / 1000, 2) for i in order],
+            }), hide_index=True, width="stretch")
+
+            if st.button("Algoritmaları karşılaştır"):
+                st.session_state.compare = compare_algorithms(
+                    adj, best["node"], call["node"], st.session_state.closed)
+            if st.session_state.compare is not None:
+                st.dataframe(comparison_table(st.session_state.compare, traffic),
+                             hide_index=True, width="stretch")
+
+    with st.container(key="card_coverage"):
+        st.subheader("2. Kapsama")
         c1, c2, c3 = st.columns(3)
-        c1.metric("Süre", f"{route['time_sec'] * traffic / 60:.2f} dk")
-        c2.metric("Mesafe", f"{route['length_m'] / 1000:.2f} km")
-        c3.metric("Gezilen düğüm", route["visited"])
-        if algorithm == "BFS":
-            st.caption("BFS süreyi değil kavşak sayısını en aza indirir; rota en hızlısı olmayabilir.")
+        c1.metric("Kapsanan çağrı", f"%{cov['percent']:.1f}")
+        c2.metric("Ort. müdahale", f"{cov['mean_sec'] * traffic / 60:.2f} dk")
+        c3.metric("Kapsanan yol düğümü", f"%{node_cov:.1f}")
 
-        order = sorted(range(len(stations)), key=lambda i: station_times[i])[:5]
-        st.dataframe(pd.DataFrame({
-            "İstasyon": [stations[i]["name"] for i in order],
-            "Süre (dk)": [round(station_times[i] * traffic / 60, 2) for i in order],
-            "Mesafe (km)": [round(tables[i][1].get(call["node"], INF) / 1000, 2) for i in order],
-        }), hide_index=True, width="stretch")
+    with st.container(key="card_voronoi"):
+        st.subheader("3. Voronoi ve yol ağı")
+        c1, c2 = st.columns(2)
+        c1.metric("Aynı istasyonu seçme", f"%{vor_cmp['percent']:.1f}")
+        c2.metric("Süre farkı RMSE", f"{vor_cmp['rmse_sec'] * traffic / 60:.2f} dk")
+        st.caption("Voronoi kuş uçuşu en yakın istasyonu seçer, yol ağı ise gerçek sürüş süresine göre seçer. "
+                   "RMSE, iki yöntemin seçtiği istasyonlara ulaşım süreleri arasındaki farkın "
+                   "karekök ortalama karesidir.")
 
-        if st.button("Algoritmaları karşılaştır"):
-            st.session_state.compare = compare_algorithms(
-                adj, best["node"], call["node"], st.session_state.closed)
-        if st.session_state.compare is not None:
-            st.dataframe(st.session_state.compare, hide_index=True, width="stretch")
-
-    st.subheader("2. Kapsama")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Kapsanan çağrı", f"%{cov['percent']:.1f}")
-    c2.metric("Ort. müdahale", f"{cov['mean_sec'] * traffic / 60:.2f} dk")
-    c3.metric("Kapsanan yol düğümü", f"%{node_cov:.1f}")
-
-    st.subheader("3. Voronoi ve yol ağı")
-    c1, c2 = st.columns(2)
-    c1.metric("Aynı istasyonu seçme", f"%{vor_cmp['percent']:.1f}")
-    c2.metric("Mesafe farkı RMSE", f"{vor_cmp['rmse_m']:.0f} m")
-    st.caption("Voronoi kuş uçuşu en yakın istasyonu verir; yol ağı ise gerçek sürüş süresine göre seçer.")
-
-    st.subheader("4. Yeni istasyon önerisi")
-    if suggestion:
-        before = cov["mean_sec"] * traffic / 60
-        after = suggestion["mean_after"] * traffic / 60
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Boş daire yarıçapı", f"{suggestion['radius']:.0f} m")
-        c2.metric("Ort. süre (önce)", f"{before:.2f} dk")
-        c3.metric("Ort. süre (sonra)", f"{after:.2f} dk", f"{after - before:+.2f} dk", delta_color="inverse")
-        if st.button("Önerilen istasyonu ekle"):
-            lat, lon = D["graph"].nodes[suggestion["node"]]["lat"], D["graph"].nodes[suggestion["node"]]["lon"]
-            st.session_state.added.append({"name": f"Yeni istasyon {len(st.session_state.added) + 1}",
-                                           "kind": "Önerilen", "lat": lat, "lon": lon,
-                                           "node": suggestion["node"]})
-            st.rerun()
-    else:
-        st.write("İlçe içinde Voronoi köşesi bulunamadı.")
-
-    with st.expander("Doğrulama (kendi kodumuz ve hazır kütüphaneler)"):
-        mine = {tuple(sorted(t)) for t in triangles}
-        ref = {tuple(sorted(t)) for t in Delaunay(np.array(sites)).simplices.tolist()}
-        st.write(f"Delaunay: bizim {len(mine)} üçgen, scipy {len(ref)} üçgen, ortak {len(mine & ref)}.")
-
-        boundary_xy = Polygon(D["rings"][0])
-        sample = calls_xy[:300] + [(x + 3000, y) for x, y in calls_xy[:300]]
-        agree = sum(geometry.point_in_polygon(p, D["rings"], D["box"]) == boundary_xy.contains(Point(p))
-                    for p in sample)
-        st.write(f"Nokta-çokgen (ilçe sınırı): {len(sample)} noktanın {agree} tanesinde shapely ile aynı sonuç.")
-
-        nearest_ok = sum(
-            ch == min(range(len(sites)), key=lambda k: geometry.distance(p, sites[k]))
-            for p, ch in zip(calls_xy, vor_cmp["voronoi_choice"]))
-        st.write(f"Voronoi hücresi = kuş uçuşu en yakın istasyon: {nearest_ok} / {len(calls_xy)} çağrı.")
-        st.write("Dijkstra / A* doğrulaması için karşılaştırma tablosundaki networkx satırına bakın.")
+    with st.container(key="card_suggestion"):
+        st.subheader("4. Yeni istasyon önerisi")
+        if suggestion:
+            before = cov["mean_sec"] * traffic / 60
+            after = suggestion["mean_after"] * traffic / 60
+            c1, c2, c3 = st.columns(3)
+            c1.metric("En yakın istasyona uzaklık", f"{suggestion['radius']:.0f} m",
+                      help="Önerilen noktanın, mevcut en yakın istasyona kuş uçuşu uzaklığı "
+                           "(en büyük boş dairenin yarıçapı).")
+            c2.metric("Ort. süre (önce)", f"{before:.2f} dk")
+            c3.metric("Ort. süre (sonra)", f"{after:.2f} dk", f"{after - before:+.2f} dk",
+                      delta_color="inverse")
+            if st.button("Önerilen istasyonu ekle"):
+                node = D["graph"].nodes[suggestion["node"]]
+                st.session_state.added.append({"name": f"Yeni istasyon {len(st.session_state.added) + 1}",
+                                               "kind": "Önerilen", "lat": node["lat"], "lon": node["lon"],
+                                               "node": suggestion["node"]})
+                st.rerun()
+        else:
+            st.write("İlçe içinde Voronoi köşesi bulunamadı.")

@@ -40,8 +40,8 @@ def compare_voronoi_network(calls_xy, call_nodes, cells, tables):
     """Voronoi'ye göre (kuş uçuşu) ve yol ağına göre en yakın istasyonu karşılaştırır.
 
     Uyuşma yüzdesi: iki yöntemin aynı istasyonu seçtiği çağrıların oranı.
-    RMSE: Voronoi istasyonuna yol mesafesi ile ağdaki en iyi istasyona yol
-    mesafesi arasındaki farkın karekök ortalama karesi (metre).
+    RMSE: Voronoi istasyonuna ulaşım süresi ile ağdaki en hızlı istasyona
+    ulaşım süresi arasındaki farkın karekök ortalama karesi (saniye).
     """
     boxes = [bounding_box(c) if c else (0, 0, 0, 0) for c in cells]
     matches, total, squared = 0, 0, []
@@ -55,13 +55,13 @@ def compare_voronoi_network(calls_xy, call_nodes, cells, tables):
         total += 1
         if cell_i == net_i:
             matches += 1
-        d_voronoi = tables[cell_i][1].get(node)
-        d_network = tables[net_i][1].get(node)
-        if d_voronoi is not None and d_network is not None:
-            squared.append((d_voronoi - d_network) ** 2)
+        t_voronoi = tables[cell_i][0].get(node)
+        t_network = tables[net_i][0].get(node)
+        if t_voronoi is not None and t_network is not None:
+            squared.append((t_voronoi - t_network) ** 2)
     percent = 100.0 * matches / total if total else 0.0
     rmse = math.sqrt(sum(squared) / len(squared)) if squared else 0.0
-    return {"percent": percent, "rmse_m": rmse, "count": total, "voronoi_choice": voronoi_choice}
+    return {"percent": percent, "rmse_sec": rmse, "count": total, "voronoi_choice": voronoi_choice}
 
 
 def mean_time_with_new_station(call_nodes, tables, new_times):

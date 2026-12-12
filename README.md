@@ -62,8 +62,11 @@ Veriyi uygulamadan bağımsız indirmek için: `python data.py`
 5. **Nokta-çokgen:** Önce sınırlayıcı kutu testi, sonra çift-tek (ışın atma)
    kuralı. Çağrının hangi Voronoi hücresinde olduğu bu testle bulunur.
 6. **Voronoi ve yol ağı karşılaştırması:** Voronoi'nin (kuş uçuşu) seçtiği
-   istasyon ile yol ağına göre en hızlı istasyonun aynı olma yüzdesi ve iki
-   istasyona yol mesafeleri farkının RMSE değeri.
+   istasyon ile yol ağına göre en hızlı istasyonun aynı olma yüzdesi ve süre
+   farkı RMSE değeri: RMSE = √( ortalama( (t_voronoi − t_ağ)² ) ). Burada
+   t_voronoi Voronoi'nin seçtiği istasyona, t_ağ yol ağına göre en hızlı
+   istasyona ulaşım süresidir. Sonuç trafik katsayısıyla ölçeklenip dakika
+   olarak gösterilir.
 7. **Kapsama:** Eşik süre (varsayılan 8 dk) içindeki çağrılar yeşil, dışındakiler
    kırmızı. Kapsanan çağrı yüzdesi, ortalama müdahale süresi ve kapsanan yol
    düğümü yüzdesi gösterilir.
@@ -74,8 +77,10 @@ Veriyi uygulamadan bağımsız indirmek için: `python data.py`
 
 **Trafik katsayısı:** OSM hızları serbest akış hızıdır ve 27 tesisle en uzun
 müdahale süresi yaklaşık 3 dakikadır. Bu yüzden 8 dakikalık eşikte her yer
-kapsanır. Kaydırıcı tüm süreleri bir katsayıyla çarparak trafiği taklit eder
-(rotalar değişmez, sadece süreler ölçeklenir).
+kapsanır. Kaydırıcı (1.0–5.0) tüm süreleri bir katsayıyla çarparak trafiği
+taklit eder: etkin süre çarpanı = kaydırıcı değeri × 5/3 (1 → ×1.67, 5 → ×8.33).
+Rotalar değişmez, sadece süreler ölçeklenir; algoritma karşılaştırma tablosu da
+kaydırıcıyla anında güncellenir.
 
 ## Doğrulama sonuçları
 
@@ -87,7 +92,8 @@ kapsanır. Kaydırıcı tüm süreleri bir katsayıyla çarparak trafiği taklit
 | Voronoi hücresi, kuş uçuşu en yakın istasyon ile | 1000/1000 |
 | Çift-tek nokta-çokgen, shapely `contains` ile | 2000/2000 |
 
-Uygulamadaki "Doğrulama" bölümü bu karşılaştırmaların bir kısmını canlı olarak gösterir.
+Dijkstra/A* doğrulaması uygulamada da görülebilir: algoritma karşılaştırma
+tablosunda networkx sonucu ayrı bir satır olarak yer alır.
 
 ## Varsayımlar ve sınırlamalar
 
