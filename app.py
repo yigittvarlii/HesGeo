@@ -34,28 +34,29 @@ h1 { font-weight: 700; letter-spacing: -0.02em; }
 .app-subtitle { color: #FFFFFF; font-size: 1.05rem; line-height: 1.6; margin: -0.5rem 0 1rem 0; }
 
 [class*="st-key-card"] {
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: #12302E;
+    border: 1px solid #1F4A46;
     border-radius: 12px;
     padding: 1rem 1.1rem;
 }
 [class*="st-key-card"] h3 { font-size: 1.05rem; font-weight: 600; padding-top: 0; }
-[data-testid="stMetricValue"] { font-size: 1.55rem; font-weight: 700; color: #f8fafc; }
+[data-testid="stMetricValue"] { font-size: 1.55rem; font-weight: 700; color: #F2F7F6; }
 [data-testid="stMetricValue"] div, [data-testid="stMetricLabel"] div, [data-testid="stMetricLabel"] p {
     white-space: normal; overflow: visible; text-overflow: clip;
 }
-[data-testid="stMetricLabel"] p { color: #94a3b8; font-size: 0.85rem; }
+[data-testid="stMetricLabel"] p { color: #9DBDB8; font-size: 0.85rem; }
+[data-testid="stCaptionContainer"] { color: #9DBDB8; }
 
 [data-testid="stSidebar"] h2 { font-size: 1.15rem; font-weight: 700; }
 [data-testid="stSidebar"] h3 {
     font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
-    color: #94a3b8; border-bottom: 1px solid #334155; padding-bottom: 0.35rem; margin-top: 0.75rem;
+    color: #9DBDB8; border-bottom: 1px solid #1F4A46; padding-bottom: 0.35rem; margin-top: 0.75rem;
 }
 .stButton button {
-    width: 100%; border-radius: 8px; border: 1px solid #334155;
-    background: #0f172a; color: #f8fafc; font-weight: 500;
+    width: 100%; border-radius: 8px; border: 1px solid #1F4A46;
+    background: #12302E; color: #F2F7F6; font-weight: 500;
 }
-.stButton button:hover { border-color: #ef4444; color: #ef4444; }
+.stButton button:hover { border-color: #F5B93A; color: #F2F7F6; }
 [data-testid="stSidebar"] [data-testid="stElementContainer"]:has(.stButton),
 [data-testid="stSidebar"] .stButton { width: 100%; }
 
@@ -66,12 +67,12 @@ iframe[class*="stCustomComponent"] {
 .legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
 .chip {
     display: inline-flex; align-items: center; gap: 0.45rem;
-    background: #1e293b; border: 1px solid #334155; border-radius: 999px;
-    padding: 0.25rem 0.7rem 0.25rem 0.3rem; font-size: 0.85rem; color: #f8fafc;
+    background: #12302E; border: 1px solid #1F4A46; border-radius: 999px;
+    padding: 0.25rem 0.7rem 0.25rem 0.3rem; font-size: 0.85rem; color: #F2F7F6;
 }
 .swatch {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 6px; background: #f8fafc;
+    width: 22px; height: 22px; border-radius: 6px; background: #F2F7F6;
 }
 .pin { width: 14px; height: 14px; border-radius: 4px; color: #fff; font-size: 11px;
        font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
